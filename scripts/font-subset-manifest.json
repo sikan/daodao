@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "textSources": [
     "daodao.master.txt",
     "every-lap-counts.master.txt",
@@ -6583,6 +6583,7 @@
     ],
     "noto-system": [
       "notoSerif300",
+      "notoSerifLatinSupplement",
       "serifSupplement",
       "notoSerifCjk"
     ]
@@ -7409,6 +7410,28 @@
         "U+2192",
         "U+21CC",
         "U+2514"
+      ],
+      "preload": false
+    },
+    "notoSerifLatinSupplement": {
+      "family": "Daodao Noto Serif Latin Supplement",
+      "file": "assets/fonts/daodao-noto-serif-latin-supplement.woff2",
+      "sha256": "86b8ca0ba4e251a2c22760eda23c18fd83f09812afabfc24c088641385b8f022",
+      "bytes": 1660,
+      "sourceSha256": "4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713",
+      "variationLocation": {
+        "wght": 300.0,
+        "wdth": 100.0
+      },
+      "glyphCodepoints": 7,
+      "codepoints": [
+        "U+0101",
+        "U+0103",
+        "U+0105",
+        "U+0107",
+        "U+010B",
+        "U+010D",
+        "U+01CE"
       ],
       "preload": false
     },

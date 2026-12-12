@@ -22,6 +22,7 @@ from typing import Iterable
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
@@ -50,16 +51,39 @@ STANDARD_HANZI_SOURCES = (
 CJK_SEED = "，。！？：；、‧·—…“”‘’（）《》〈〉【】〔〕［］｛｝"
 GARAMOND_EXTRA_CODEPOINTS = frozenset((0x03C0, 0x2192, 0x2212))
 SERIF_SUPPLEMENT_CODEPOINTS = frozenset(
-    (0x01D0, 0x03C0, 0x2192, 0x21CC, 0x2514)
+    (
+        0x01D0,
+        0x03C0,
+        0x2192,
+        0x21CC,
+        0x2514,
+    )
+)
+NOTO_SERIF_LATIN_SUPPLEMENT_CODEPOINTS = frozenset(
+    (
+        0x0101,
+        0x0103,
+        0x0105,
+        0x0107,
+        0x010B,
+        0x010D,
+        0x01CE,
+    )
 )
 READING_SCHEMES = {
     "iming-garamond": ("garamond", "ming", "serifSupplement"),
-    "noto-system": ("notoSerif300", "serifSupplement", "notoSerifCjk"),
+    "noto-system": (
+        "notoSerif300",
+        "notoSerifLatinSupplement",
+        "serifSupplement",
+        "notoSerifCjk",
+    ),
 }
 
 SOURCE_HASHES = {
     "iming": "1c411a2e97b65c26aaa01707bbe06919569fcd7683c8bb5db114a96264710458",
     "garamond": "ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027",
+    "noto_serif_latin": "4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713",
     "noto_serif_cjk": "7da07efb309a89b156090848aab55d9dc57f15b08387b51184b08b89501a382c",
 }
 
@@ -73,6 +97,7 @@ FONT_REVISION_TARGETS = {
         "daodao-garamond-roman.woff2",
         "daodao-ming-regular.woff2",
         "daodao-serif-supplement.woff2",
+        "daodao-noto-serif-latin-supplement.woff2",
         "daodao-noto-serif-sc-light.woff2",
         "noto-serif-300.ttf",
     ),
@@ -112,6 +137,7 @@ def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iming", required=True, type=Path)
     parser.add_argument("--garamond", required=True, type=Path)
+    parser.add_argument("--noto-serif-latin", required=True, type=Path)
     parser.add_argument("--noto-serif-cjk", required=True, type=Path)
     parser.add_argument(
         "--output",
@@ -341,6 +367,7 @@ def build_subset(
     full_name: str,
     postscript_name: str,
     subfamily: str = "Regular",
+    variation_location: dict[str, float] | None = None,
 ) -> set[int]:
     font = TTFont(source, recalcTimestamp=False)
     available = unicode_cmap(font)
@@ -349,6 +376,29 @@ def build_subset(
     if missing:
         missing_labels = ", ".join(f"U+{value:04X}" for value in sorted(missing))
         raise ValueError(f"{source.name} is missing required glyphs: {missing_labels}")
+
+    if variation_location is not None:
+        if "fvar" not in font:
+            raise ValueError(f"{source.name} is not a variable font")
+
+        available_axes = {axis.axisTag for axis in font["fvar"].axes}
+        missing_axes = set(variation_location) - available_axes
+
+        if missing_axes:
+            labels = ", ".join(sorted(missing_axes))
+            raise ValueError(f"{source.name} is missing variation axes: {labels}")
+
+        font = instantiateVariableFont(
+            font,
+            variation_location,
+            inplace=True,
+            updateFontNames=False,
+        )
+
+        if "fvar" in font:
+            raise ValueError(
+                f"{source.name} retained variation axes after static instancing"
+            )
 
     options = subset.Options()
     options.drop_tables.append("meta")
@@ -486,6 +536,11 @@ def main() -> None:
         "garamond",
         arguments.accept_different_sources,
     )
+    noto_serif_latin_source_hash = validate_source(
+        arguments.noto_serif_latin,
+        "noto_serif_latin",
+        arguments.accept_different_sources,
+    )
     noto_serif_cjk_source_hash = validate_source(
         arguments.noto_serif_cjk,
         "noto_serif_cjk",
@@ -522,6 +577,9 @@ def main() -> None:
     serif_supplement_output = (
         output_directory / "daodao-serif-supplement.woff2"
     )
+    noto_serif_latin_supplement_output = (
+        output_directory / "daodao-noto-serif-latin-supplement.woff2"
+    )
     noto_serif_cjk_output = (
         output_directory / "daodao-noto-serif-sc-light.woff2"
     )
@@ -548,6 +606,9 @@ def main() -> None:
         staged_garamond_output = staging_directory / garamond_output.name
         staged_serif_supplement_output = (
             staging_directory / serif_supplement_output.name
+        )
+        staged_noto_serif_latin_supplement_output = (
+            staging_directory / noto_serif_latin_supplement_output.name
         )
         staged_noto_serif_cjk_output = (
             staging_directory / noto_serif_cjk_output.name
@@ -578,6 +639,16 @@ def main() -> None:
             full_name="Daodao Serif Supplement Light",
             postscript_name="DaodaoSerifSupplement-Light",
         )
+        built_noto_serif_latin_supplement_codepoints = build_subset(
+            arguments.noto_serif_latin,
+            staged_noto_serif_latin_supplement_output,
+            set(NOTO_SERIF_LATIN_SUPPLEMENT_CODEPOINTS),
+            family="Daodao Noto Serif Latin Supplement",
+            subfamily="Light",
+            full_name="Daodao Noto Serif Latin Supplement Light",
+            postscript_name="DaodaoNotoSerifLatinSupplement-Light",
+            variation_location={"wght": 300.0, "wdth": 100.0},
+        )
         built_noto_serif_cjk_codepoints = build_subset(
             arguments.noto_serif_cjk,
             staged_noto_serif_cjk_output,
@@ -597,6 +668,10 @@ def main() -> None:
             "Daodao Serif Supplement": (
                 built_serif_supplement_codepoints,
                 set(SERIF_SUPPLEMENT_CODEPOINTS),
+            ),
+            "Daodao Noto Serif Latin Supplement": (
+                built_noto_serif_latin_supplement_codepoints,
+                set(NOTO_SERIF_LATIN_SUPPLEMENT_CODEPOINTS),
             ),
             "Daodao Noto Serif SC": (
                 built_noto_serif_cjk_codepoints,
@@ -618,6 +693,9 @@ def main() -> None:
             "ming": built_ming_codepoints,
             "garamond": built_garamond_codepoints,
             "serifSupplement": built_serif_supplement_codepoints,
+            "notoSerifLatinSupplement": (
+                built_noto_serif_latin_supplement_codepoints
+            ),
             "notoSerif300": noto_serif_300_codepoints,
             "notoSerifCjk": built_noto_serif_cjk_codepoints,
         }
@@ -638,17 +716,23 @@ def main() -> None:
         ming_hash = sha256(staged_ming_output)
         garamond_hash = sha256(staged_garamond_output)
         serif_supplement_hash = sha256(staged_serif_supplement_output)
+        noto_serif_latin_supplement_hash = sha256(
+            staged_noto_serif_latin_supplement_output
+        )
         noto_serif_cjk_hash = sha256(staged_noto_serif_cjk_output)
         font_hashes = {
             ming_output.name: ming_hash,
             garamond_output.name: garamond_hash,
             serif_supplement_output.name: serif_supplement_hash,
+            noto_serif_latin_supplement_output.name: (
+                noto_serif_latin_supplement_hash
+            ),
             noto_serif_cjk_output.name: noto_serif_cjk_hash,
             noto_serif_300_output.name: noto_serif_300_hash,
         }
         revision_updates = prepare_font_revision_updates(font_hashes)
         manifest = {
-            "version": 5,
+            "version": 6,
             "textSources": list(TEXT_SOURCES),
             "standardHanzi": [
                 {
@@ -700,6 +784,25 @@ def main() -> None:
                     ),
                     "preload": False,
                 },
+                "notoSerifLatinSupplement": {
+                    "family": "Daodao Noto Serif Latin Supplement",
+                    "file": relative_to_repository(
+                        noto_serif_latin_supplement_output
+                    ),
+                    "sha256": noto_serif_latin_supplement_hash,
+                    "bytes": (
+                        staged_noto_serif_latin_supplement_output.stat().st_size
+                    ),
+                    "sourceSha256": noto_serif_latin_source_hash,
+                    "variationLocation": {"wght": 300.0, "wdth": 100.0},
+                    "glyphCodepoints": len(
+                        built_noto_serif_latin_supplement_codepoints
+                    ),
+                    "codepoints": codepoint_labels(
+                        built_noto_serif_latin_supplement_codepoints
+                    ),
+                    "preload": False,
+                },
                 "notoSerif300": {
                     "family": "Daodao Noto Serif",
                     "file": relative_to_repository(noto_serif_300_output),
@@ -734,6 +837,10 @@ def main() -> None:
             (staged_ming_output, ming_output),
             (staged_garamond_output, garamond_output),
             (staged_serif_supplement_output, serif_supplement_output),
+            (
+                staged_noto_serif_latin_supplement_output,
+                noto_serif_latin_supplement_output,
+            ),
             (staged_noto_serif_cjk_output, noto_serif_cjk_output),
         ):
             replace_binary_atomically(staged_output, final_output)
@@ -750,7 +857,9 @@ def main() -> None:
         f"{relative_to_repository(garamond_output)} "
         f"({garamond_output.stat().st_size:,} bytes), "
         f"{relative_to_repository(serif_supplement_output)} "
-        f"({serif_supplement_output.stat().st_size:,} bytes), and "
+        f"({serif_supplement_output.stat().st_size:,} bytes), "
+        f"{relative_to_repository(noto_serif_latin_supplement_output)} "
+        f"({noto_serif_latin_supplement_output.stat().st_size:,} bytes), and "
         f"{relative_to_repository(noto_serif_cjk_output)} "
         f"({noto_serif_cjk_output.stat().st_size:,} bytes)"
     )

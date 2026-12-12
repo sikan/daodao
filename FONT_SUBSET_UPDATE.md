@@ -63,15 +63,19 @@ both of them:
 - `noto-system` uses the existing Noto Serif files for Latin text. For Chinese
   text, it prefers the locally installed Songti SC on Apple platforms and uses
   the self-hosted Daodao Noto Serif SC subset as a fallback. The same Daodao
-  Serif Supplement closes reviewed gaps before the stack reaches a system
-  font. The `--noto-serif-cjk` input rebuilds both of those derived files. The
-  existing Latin Noto Serif files and the operating system's Songti SC are not
-  regenerated; Noto Serif 300 is nevertheless hashed and included in the
-  coverage manifest.
+  Serif Supplement closes five reviewed symbol gaps, while Daodao Noto Serif
+  Latin Supplement closes seven reviewed Latin Extended-A gaps before the
+  stack reaches a system font. The `--noto-serif-cjk` input rebuilds the CJK
+  and symbol-derived files; `--noto-serif-latin` rebuilds the Latin
+  supplement. The existing Latin Noto Serif files and the operating system's
+  Songti SC are not regenerated; Noto Serif 300 is nevertheless hashed and
+  included in the coverage manifest.
 
 The current deliberate coverage additions are documented in
 `assets/fonts/README.md`: Daodao Garamond adds `π`, `→`, and `−`, while the
-supplement contains exactly `ǐ`, `π`, `→`, `⇌`, and `└`.
+Noto Serif Latin supplement contains exactly `ā`, `ă`, `ą`, `ć`, `ċ`, `č`,
+and `ǎ`, and the symbol supplement contains exactly `ǐ`, `π`, `→`, `⇌`, and
+`└`.
 The isolated swimming-record `└` marker deliberately prefers local Georgia for
 its reviewed shape and uses the supplement as its guaranteed fallback; U+2514
 must therefore remain in the supplement and coverage manifest.
@@ -128,6 +132,10 @@ curl --fail --location \
   "https://raw.githubusercontent.com/google/fonts/f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf"
 
 curl --fail --location \
+  --output "$FONT_WORK/NotoSerif-wdth-wght.ttf" \
+  "https://raw.githubusercontent.com/google/fonts/f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe/ofl/notoserif/NotoSerif%5Bwdth%2Cwght%5D.ttf"
+
+curl --fail --location \
   --output "$FONT_WORK/NotoSerifCJKsc-Light.otf" \
   "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Light.otf"
 ```
@@ -143,6 +151,7 @@ guide at the same time.
 "$FONT_WORK/venv/bin/python" scripts/build-fonts.py \
   --iming "$FONT_WORK/I.MingCP-8.10.ttf" \
   --garamond "$FONT_WORK/EBGaramond-wght.ttf" \
+  --noto-serif-latin "$FONT_WORK/NotoSerif-wdth-wght.ttf" \
   --noto-serif-cjk "$FONT_WORK/NotoSerifCJKsc-Light.otf"
 ```
 
@@ -155,13 +164,15 @@ Depending on which characters were added, the expected tracked changes are:
 - `assets/fonts/daodao-ming-regular.woff2`
 - `assets/fonts/daodao-noto-serif-sc-light.woff2`
 - `assets/fonts/daodao-serif-supplement.woff2`
+- `assets/fonts/daodao-noto-serif-latin-supplement.woff2`
 - `scripts/font-subset-manifest.json`
 - `style.css`
 - `typography.js`
 
 The Garamond subset normally remains unchanged when only Chinese characters
-were added. The five-codepoint supplement also remains unchanged unless its
-explicit reviewed set is changed.
+were added. The five-codepoint symbol supplement and seven-codepoint Latin
+supplement also remain unchanged unless their explicit reviewed sets are
+changed.
 
 ## 5. Verify the result
 

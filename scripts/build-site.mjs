@@ -258,7 +258,7 @@ async function validateFontAssets() {
   const manifest = JSON.parse(await readFile(fontManifestPath, "utf8"));
 
   if (
-    manifest.version !== 5 ||
+    manifest.version !== 6 ||
     !Array.isArray(manifest.textSources) ||
     !Array.isArray(manifest.cjkCodepoints) ||
     !Array.isArray(manifest.standardHanzi) ||
@@ -267,6 +267,7 @@ async function validateFontAssets() {
     !manifest.fonts?.ming ||
     !manifest.fonts?.garamond ||
     !manifest.fonts?.serifSupplement ||
+    !manifest.fonts?.notoSerifLatinSupplement ||
     !manifest.fonts?.notoSerif300 ||
     !manifest.fonts?.notoSerifCjk
   ) {

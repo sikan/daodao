@@ -700,7 +700,7 @@ typography.js
 
 自动 stale-subset 检查会验证当前正文 CJK 与一级、二级字表都是计划 CJK 集合的子集，并验证两个正文方案登记的自托管字体并集覆盖全部当前文字来源中的非控制字符。计划集合可以有意保留当前尚未使用的规范汉字和历史已审查字符；它不等于承诺覆盖将来任意输入的 Unicode 字符。
 
-Daodao Garamond 保留脚本定义的固定拉丁字符范围，并额外明确收录 π（U+03C0）、→（U+2192）与 −（U+2212）。Daodao Serif Supplement 精确收录 ǐ（U+01D0）、π（U+03C0）、→（U+2192）、⇌（U+21CC）与 └（U+2514）。
+Daodao Garamond 保留脚本定义的固定拉丁字符范围，并额外明确收录 π（U+03C0）、→（U+2192）与 −（U+2212）。Daodao Serif Supplement 精确收录 ā（U+0101）、ă（U+0103）、ą（U+0105）、ć（U+0107）、ċ（U+010B）、č（U+010D）、ǎ（U+01CE）、ǐ（U+01D0）、π（U+03C0）、→（U+2192）、⇌（U+21CC）与 └（U+2514）。
 
 7. 审核与重建权限边界
 
@@ -743,7 +743,7 @@ Python 解释器的版本或路径本身不会降低生成质量。只要固定�
 
 9. 上游完整字体的存放原则
 
-完整的 I.MingCP、EB Garamond 和 Noto Serif CJK 源字体体积较大，设计上不提交到仓库。
+完整的 I.MingCP、EB Garamond、Noto Serif 和 Noto Serif CJK 源字体体积较大，设计上不提交到仓库。
 
 仓库保存：
 
@@ -774,6 +774,12 @@ EB Garamond 1.003
 下载地址：https://raw.githubusercontent.com/google/fonts/f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf
 SHA-256：ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027
 
+Noto Serif 2.015
+固定分发提交：f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe
+固定文件：NotoSerif[wdth,wght].ttf
+下载地址：https://raw.githubusercontent.com/google/fonts/f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe/ofl/notoserif/NotoSerif%5Bwdth%2Cwght%5D.ttf
+SHA-256：4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713
+
 Noto Serif CJK SC 2.003 Light
 固定提交：f8d157532fbfaeda587e826d4cd5b21a49186f7c
 固定文件：Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Light.otf
@@ -801,18 +807,18 @@ SHA-256：7da07efb309a89b156090848aab55d9dc57f15b08387b51184b08b89501a382c
 
 12. 字体重建命令
 
-三个固定上游字体准备完成后，从仓库根目录运行：
+四个固定上游字体准备完成后，从仓库根目录运行：
 
-"$FONT_WORK/venv/bin/python" scripts/build-fonts.py --iming "$FONT_WORK/I.MingCP-8.10.ttf" --garamond "$FONT_WORK/EBGaramond-wght.ttf" --noto-serif-cjk "$FONT_WORK/NotoSerifCJKsc-Light.otf"
+"$FONT_WORK/venv/bin/python" scripts/build-fonts.py --iming "$FONT_WORK/I.MingCP-8.10.ttf" --garamond "$FONT_WORK/EBGaramond-wght.ttf" --noto-serif-latin "$FONT_WORK/NotoSerif-wdth-wght.ttf" --noto-serif-cjk "$FONT_WORK/NotoSerifCJKsc-Light.otf"
 
 脚本应完成：
 
-• 验证三个上游字体的 SHA-256；
+• 验证四个上游字体的 SHA-256；
 • 收集全部文字来源中的正文码位，并将当前 CJK、一级字表、二级字表与既有已审查 CJK 取并集，得到单调扩充的计划 CJK 集合；
 • 确认上游字体包含所有所需字形；
 • 在临时暂存目录中生成字体；
 • 生成 WOFF2 子集；
-• 在替换正式文件前确认四份生成 cmap 精确，并确认两套正文方案覆盖全部当前正文码位；
+• 在替换正式文件前确认五份生成 cmap 精确，并确认两套正文方案覆盖全部当前正文码位；
 • 按许可证设置派生字体名称；
 • 计算字体大小和 SHA-256；
 • 更新 scripts/font-subset-manifest.json；
@@ -832,7 +838,8 @@ iming-garamond 是默认排版方案：
 noto-system 是备用排版方案：
 
 • 拉丁文字使用仓库已有的 Noto Serif；
-• Daodao Serif Supplement 补齐旧 Noto Serif 300 的明确码位缺口；
+• Daodao Noto Serif Latin Supplement 以同版官方完整 Noto Serif 固定为 300 字重和正常宽度，精确补齐 `ā`、`ă`、`ą`、`ć`、`ċ`、`č`、`ǎ` 七个码位；
+• Daodao Serif Supplement 精确补齐旧 Noto Serif 300 的 `ǐ`、`π`、`→`、`⇌`、`└` 五个码位缺口；
 • Apple 平台中文优先使用系统 Songti SC；
 • 没有 Songti SC 或需要备用字体时，使用自托管的 Daodao Noto Serif SC 子集。
 
@@ -846,12 +853,13 @@ assets/fonts/daodao-ming-regular.woff2
 assets/fonts/daodao-noto-serif-sc-light.woff2
 assets/fonts/daodao-garamond-roman.woff2
 assets/fonts/daodao-serif-supplement.woff2
+assets/fonts/daodao-noto-serif-latin-supplement.woff2
 scripts/font-subset-manifest.json
 style.css
 typography.js
 FONT_KNOWN_LIMITATIONS.md（仅在字符数或已知限制说明需要同步时）
 
-只新增中文字符时，通常是两个中文子集、清单及相应缓存哈希变化。Daodao Garamond 与五码位补充字体通常不会发生实质变化；生成脚本仍会重建并比较它们。
+只新增中文字符时，通常是两个中文子集、清单及相应缓存哈希变化。Daodao Garamond、五码位符号补充字体与七码位 Noto 拉丁补充字体通常不会发生实质变化；生成脚本仍会重建并比较它们。
 
 如果出现其他仓库文件变化，必须逐项调查。
 
@@ -869,40 +877,43 @@ FONT_KNOWN_LIMITATIONS.md（仅在字符数或已知限制说明需要同步时�
 检查 scripts/font-subset-manifest.json：
 
 • JSON 可以解析；
-• version 为 5；
+• version 为 6；
 • textSources 与 build-fonts.py 中的 TEXT_SOURCES 一致；
 • standardHanzi 依次登记一级与二级字表；两个条目的 level、file、sequenceStart、entries 和 sha256 分别与 0001–3500／3500 字及 3501–6500／3000 字的来源文件一致；
 • 两份字表文件各自编号连续、字符唯一，跨级没有重复，且全部条目都是统一表意文字；
 • cjkCodepoints 同时包含当前全部所需 CJK、一级字表、二级字表与此前已经审查并保留的 CJK 码位；
 • cjkCodepoints 无重复且保持排序；
-• ming、garamond、serifSupplement、notoSerif300 和 notoSerifCjk 五项存在；
+• ming、garamond、serifSupplement、notoSerifLatinSupplement、notoSerif300 和 notoSerifCjk 六项存在；
 • readingSchemes 明确登记 iming-garamond 与 noto-system 的自托管覆盖组合；
 • 字体路径正确；
 • bytes 与实际大小一致；
 • sha256 与实际文件一致；
-• 三份派生来源的 sourceSha256 与三个固定上游字体一致；
+• 各派生字体的 sourceSha256 与四个固定上游字体一致；
 • 两个中文字体的 glyphCodepoints 与实际结果一致；
-• Garamond、补充字体和旧 Noto Serif 300 的 codepoints、glyphCodepoints 与实际 cmap 一致；
+• Garamond、两份补充字体和旧 Noto Serif 300 的 codepoints、glyphCodepoints 与实际 cmap 一致；
 • 每套 readingSchemes 字体并集覆盖独立从当前文字来源计算出的全部所需正文码位；
 • style.css 和 typography.js 的版本参数与字体 SHA-256 前十二位一致。
 
-还必须使用 FontTools 逐一验证三份固定上游字体、四份生成字体和清单登记的旧 Noto Serif 300：
+还必须使用 FontTools 逐一验证四份固定上游字体、五份生成字体和清单登记的旧 Noto Serif 300：
 
-• 三份上游字体的内部名称、字重和版本分别对应 I.MingCP 8.10、EB Garamond 1.003 和 Noto Serif CJK SC 2.003 Light；
-• 四份生成的 WOFF2 均可完整打开、解压并解析字体表；
+• 四份上游字体的内部名称、字重和版本分别对应 I.MingCP 8.10、EB Garamond 1.003、Noto Serif 2.015 可变字体和 Noto Serif CJK SC 2.003 Light；
+• 五份生成的 WOFF2 均可完整打开、解压并解析字体表；
 • Daodao Ming 的 family、subfamily、full name 和 PostScript name 分别为 Daodao Ming、Regular、Daodao Ming Regular 和 DaodaoMing-Regular；
 • Daodao Garamond 的 family、subfamily、full name 和 PostScript name 分别为 Daodao Garamond、Regular、Daodao Garamond Regular 和 DaodaoGaramond-Regular；
 • Daodao Serif Supplement 的 family、subfamily、full name 和 PostScript name 分别为 Daodao Serif Supplement、Light、Daodao Serif Supplement Light 和 DaodaoSerifSupplement-Light；
+• Daodao Noto Serif Latin Supplement 的 family、subfamily、full name 和 PostScript name 分别为 Daodao Noto Serif Latin Supplement、Light、Daodao Noto Serif Latin Supplement Light 和 DaodaoNotoSerifLatinSupplement-Light；
 • Daodao Noto Serif SC 的 family、subfamily、full name 和 PostScript name 分别为 Daodao Noto Serif SC、Light、Daodao Noto Serif SC Light 和 DaodaoNotoSerifSC-Light；
 • Daodao Garamond 的实际 Unicode cmap 必须与固定 EB Garamond 源字体在 build-fonts.py 所定义 LATIN_RANGES 内的码位集合加 GARAMOND_EXTRA_CODEPOINTS 完全相等；
 • Daodao Serif Supplement 的实际 Unicode cmap 必须与 SERIF_SUPPLEMENT_CODEPOINTS 完全相等；
+• Daodao Noto Serif Latin Supplement 的实际 Unicode cmap 必须与 NOTO_SERIF_LATIN_SUPPLEMENT_CODEPOINTS 完全相等，且不得保留 fvar 可变轴；
 • Daodao Garamond 必须保留可变字体的 fvar 表及其字重轴。
 
-不能只看到新码位出现在 JSON 中就认为完成。必须读取下列三份内容相关 WOFF2 的 Unicode cmap：
+不能只看到新码位出现在 JSON 中就认为完成。必须读取下列四份内容相关 WOFF2 的 Unicode cmap：
 
 assets/fonts/daodao-ming-regular.woff2
 assets/fonts/daodao-noto-serif-sc-light.woff2
 assets/fonts/daodao-serif-supplement.woff2
+assets/fonts/daodao-noto-serif-latin-supplement.woff2
 
 必须独立重新计算当前全部文字来源和基础标点所需的完整 CJK 码位集合，并解析一级、二级字表。确认当前所需 CJK、3500 个一级字与 3000 个二级字均包含在清单的计划 CJK 集合中；两个中文字体的实际 Unicode cmap 必须与清单计划集合完全相等，不能遗漏清单码位，也不能包含清单之外的码位。
 
@@ -910,7 +921,7 @@ assets/fonts/daodao-serif-supplement.woff2
 
 每次正式重建都必须至少连续执行两次，并比较以下全部产物是否逐字节一致：
 
-• 四份生成字体；
+• 五份生成字体；
 • scripts/font-subset-manifest.json；
 • style.css；
 • typography.js。
@@ -968,7 +979,7 @@ http://localhost:8000/?typography=noto-system
 确认：
 
 • 新字符不是方框、空白或替换字符；
-• π、→、−、⇌、└ 与带声调拉丁字母没有明显回退为不协调的字体；
+• π、→、−、⇌、└ 与 `ā`、`ă`、`ą`、`ć`、`ċ`、`č`、`ǎ` 等带附加符号的拉丁字母没有明显回退为不协调的字体；
 • 中文标点位置正常；
 • 字重、行高和相邻文字协调；
 • 切换方案后页面正常；
@@ -1020,7 +1031,7 @@ FONT_KNOWN_LIMITATIONS.md 是当前字体覆盖瑕疵及补救方案的专门记
 
 字符集已经重建时：
 
-字符集已使用固定上游字体和固定工具版本重建。当前所需 CJK 与一级、二级字表均完整包含在计划 CJK 集合中；Daodao Ming 和 Daodao Noto Serif SC 的实际 Unicode cmap 与该计划集合完全相等，没有遗漏或额外码位；四份生成字体的内部名称与字体结构正确，Garamond 的固定范围加三个补充码位和可变字体表正确，五码位补充字体精确；两套正文方案覆盖全部当前正文码位；两次独立重建逐字节一致；上游哈希、生成字体哈希、字体清单、缓存引用以及 raw 和 redacted 双模式构建均验证通过。
+字符集已使用固定上游字体和固定工具版本重建。当前所需 CJK 与一级、二级字表均完整包含在计划 CJK 集合中；Daodao Ming 和 Daodao Noto Serif SC 的实际 Unicode cmap 与该计划集合完全相等，没有遗漏或额外码位；五份生成字体的内部名称与字体结构正确，Garamond 的固定范围加三个补充码位和可变字体表正确，五码位符号补充字体与七码位 Noto 拉丁补充字体精确；两套正文方案覆盖全部当前正文码位；两次独立重建逐字节一致；上游哈希、生成字体哈希、字体清单、缓存引用以及 raw 和 redacted 双模式构建均验证通过。
 
 字符集过期但未获准重建时：
 
@@ -1036,7 +1047,7 @@ FONT_KNOWN_LIMITATIONS.md 是当前字体覆盖瑕疵及补救方案的专门记
 • 当前所需 CJK 与一级、二级字表均包含在计划 CJK 集合中，两个中文字体的实际 Unicode cmap 与清单登记的计划集合完全相等，没有遗漏或额外码位；
 • 两套正文方案登记的自托管字体并集覆盖独立计算出的全部当前正文码位；
 • 字体文件、清单及缓存引用一致；
-• 四份生成 WOFF2 均可完整解析，内部名称正确，Daodao Garamond 的固定范围加三个补充码位和 fvar 表、Daodao Serif Supplement 的精确五码位均验证通过；
+• 五份生成 WOFF2 均可完整解析，内部名称正确，Daodao Garamond 的固定范围加三个补充码位和 fvar 表、Daodao Serif Supplement 的精确五码位、Daodao Noto Serif Latin Supplement 的精确七码位与静态 300 字重均验证通过；
 • raw 输出与 daodao.master.txt、every-lap-counts.master.txt 分别字节级一致；
 • redacted 输出没有残留脱敏源字符串；
 • 如进行重建，使用固定上游字体和固定工具依赖；

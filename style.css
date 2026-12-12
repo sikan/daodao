@@ -45,6 +45,19 @@
 }
 
 @font-face {
+  font-family: "Daodao Noto Serif Latin Supplement";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./assets/fonts/daodao-noto-serif-latin-supplement.woff2?v=86b8ca0ba4e2")
+    format("woff2");
+  ascent-override: 88%;
+  descent-override: 12%;
+  line-gap-override: 0%;
+  unicode-range: U+0101, U+0103, U+0105, U+0107, U+010b, U+010d, U+01ce;
+}
+
+@font-face {
   font-family: "Daodao Noto Serif";
   font-style: normal;
   font-weight: 300;
@@ -165,6 +178,7 @@
 html[data-typography="noto-system"] {
   --font-reading:
     "Daodao Noto Serif",
+    "Daodao Noto Serif Latin Supplement",
     "Daodao Serif Supplement",
     "Daodao Songti SC",
     Georgia,

@@ -4,8 +4,8 @@ The site self-hosts enough font coverage for both reading schemes to render
 all current text without an unplanned system-font fallback. The alternate
 scheme may still prefer Apple’s local Songti SC for Chinese by design. The
 typography schemes use planned-coverage WOFF2 subsets in this directory; their
-much larger upstream I.MingCP, EB Garamond, and Noto Serif CJK source files are
-intentionally not committed.
+larger upstream I.MingCP, EB Garamond, Noto Serif, and Noto Serif CJK source
+files are intentionally not committed.
 
 ## Reading fonts
 
@@ -69,11 +69,10 @@ contains exactly five codepoints:
 - `⇌` (U+21CC)
 - `└` (U+2514)
 
-The default scheme reaches this face only for symbols not supplied by Daodao
-Garamond or Daodao Ming. The alternate scheme uses it before any local system
-font, closing the corresponding gaps in its legacy Noto Serif 300 face. The
-mathematical minus is intentionally absent: it is already covered by both
-Daodao Garamond and the legacy Noto Serif 300 face.
+The default scheme reaches this face only for characters not supplied by
+Daodao Garamond or Daodao Ming. The alternate scheme also uses it before any
+local system font. The mathematical minus is intentionally absent: it is
+already covered by both Daodao Garamond and the legacy Noto Serif 300 face.
 
 The swimming-record structure marker is a deliberate local exception to the
 general reading stack. Its isolated `└` span explicitly prefers the locally
@@ -85,6 +84,40 @@ surrounding training text or any other symbol.
 
 The supplement uses the internal family name `Daodao Serif Supplement` and
 PostScript name `DaodaoSerifSupplement-Light`. It is covered by `OFL.txt`.
+
+### Daodao Noto Serif Latin Supplement Light
+
+`daodao-noto-serif-latin-supplement.woff2` closes seven Latin Extended-A
+gaps in the legacy Noto Serif 300 asset used by the alternate `noto-system`
+scheme. It contains exactly:
+
+- `ā` (U+0101)
+- `ă` (U+0103)
+- `ą` (U+0105)
+- `ć` (U+0107)
+- `ċ` (U+010B)
+- `č` (U+010D)
+- `ǎ` (U+01CE)
+
+The source is the complete official Noto Serif 2.015 variable font from the
+same pinned Google Fonts distribution commit used for EB Garamond. The build
+fixes the `wght` axis at 300 and the `wdth` axis at 100 before subsetting, so
+the supplement matches the version, weight, and normal width of the tracked
+legacy Noto Serif 300 face. The default `iming-garamond` scheme does not use
+this supplement because Daodao Garamond already covers all seven codepoints.
+
+- Upstream project: <https://github.com/notofonts/latin-greek-cyrillic>
+- Distribution source: <https://github.com/google/fonts/tree/main/ofl/notoserif>
+- Version: Noto Serif 2.015
+- Pinned distribution commit: `f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe`
+- Original file: `NotoSerif[wdth,wght].ttf`
+- Pinned download: <https://raw.githubusercontent.com/google/fonts/f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe/ofl/notoserif/NotoSerif%5Bwdth%2Cwght%5D.ttf>
+- Original SHA-256: `4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713`
+- License: `OFL.txt`
+
+The subset uses the internal family name
+`Daodao Noto Serif Latin Supplement` and PostScript name
+`DaodaoNotoSerifLatinSupplement-Light`.
 
 ## UI font
 
@@ -129,13 +162,14 @@ Install the pinned tooling in an isolated Python environment:
 python -m pip install -r scripts/requirements-fonts.txt
 ```
 
-Download the three pinned source files above, then run from the repository
+Download the four pinned source files above, then run from the repository
 root:
 
 ```sh
 python scripts/build-fonts.py \
   --iming /path/to/I.MingCP-8.10.ttf \
   --garamond '/path/to/EBGaramond[wght].ttf' \
+  --noto-serif-latin '/path/to/NotoSerif[wdth,wght].ttf' \
   --noto-serif-cjk /path/to/NotoSerifCJKsc-Light.otf
 ```
 
@@ -146,8 +180,9 @@ expected reference is validated before the generated files, manifest, or
 content-hash query strings are replaced. Before replacement, it also requires
 every generated cmap to equal its configured set and both reading schemes to
 cover all current reading codepoints. The generated files are Daodao Ming,
-Daodao Garamond, Daodao Noto Serif SC, and Daodao Serif Supplement; the
-tracked legacy Noto Serif 300 file is hashed and inventoried but not rebuilt.
+Daodao Garamond, Daodao Noto Serif SC, Daodao Serif Supplement, and Daodao
+Noto Serif Latin Supplement; the tracked legacy Noto Serif 300 file is hashed
+and inventoried but not rebuilt.
 
 The normal site build checks the manifest against all current diary,
 swimming-record, and interface text. The two Chinese subsets exactly match a
