@@ -419,6 +419,7 @@
     "U+517D",
     "U+5180",
     "U+5185",
+    "U+5187",
     "U+5188",
     "U+5189",
     "U+518C",
@@ -6592,10 +6593,10 @@
     "ming": {
       "family": "Daodao Ming",
       "file": "assets/fonts/daodao-ming-regular.woff2",
-      "sha256": "a74f2f25963f19350ef68f6d08b11d8041b42fd5391047585cd10942d7034611",
-      "bytes": 1154344,
+      "sha256": "64b3d4877b921bf6485f8ff6baa4f45a731de9885093ade113402c7ee77010f7",
+      "bytes": 1154836,
       "sourceSha256": "1c411a2e97b65c26aaa01707bbe06919569fcd7683c8bb5db114a96264710458",
-      "glyphCodepoints": 6549,
+      "glyphCodepoints": 6550,
       "codepointSet": "cjk",
       "preload": true
     },
@@ -7681,10 +7682,10 @@
     "notoSerifCjk": {
       "family": "Daodao Noto Serif SC",
       "file": "assets/fonts/daodao-noto-serif-sc-light.woff2",
-      "sha256": "f2c7eb8a35551a1953210d2cacf1f900eb5e54e9d8f4ca9a11cab1c20ea44f2a",
-      "bytes": 3110768,
+      "sha256": "ef46aca1dfb4ab4c4efa8e8b8709651d8868b9bddc4854355e945007e2a7e46f",
+      "bytes": 3109600,
       "sourceSha256": "7da07efb309a89b156090848aab55d9dc57f15b08387b51184b08b89501a382c",
-      "glyphCodepoints": 6549,
+      "glyphCodepoints": 6550,
       "codepointSet": "cjk",
       "preload": false
     }

@@ -12,7 +12,7 @@
           type: "font/woff2",
         }),
         Object.freeze({
-          href: "./assets/fonts/daodao-ming-regular.woff2?v=a74f2f25963f",
+          href: "./assets/fonts/daodao-ming-regular.woff2?v=64b3d4877b92",
           type: "font/woff2",
         }),
       ]),

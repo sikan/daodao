@@ -48,7 +48,9 @@ and 848 were added, producing a 3,764-codepoint planned CJK set.
 
 Before the second-level expansion, the reviewed plan contained 3,765 CJK
 codepoints. Of the 3,000 second-level characters, 216 were already present and
-2,784 were added, producing the current 6,549-codepoint planned CJK set.
+2,784 were added, producing a 6,549-codepoint planned CJK set. A subsequent
+current-text update added `冇` (U+5187), which is outside the first- and
+second-level tables, producing the current 6,550-codepoint planned CJK set.
 
 ## Typography strategies covered
 
