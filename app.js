@@ -14,7 +14,7 @@ const COLLECTION_KEY = "daodao-collection";
 const ORDER_KEY = "daodao-order";
 const ORDERS = new Set(["asc", "desc", "random"]);
 const DATE_LINE = /^(\d{4})(\d{2})(\d{2})(?:[ \t]+(.+))?$/;
-const TIME_RANGE_LINE = /^\d{2}:\d{2}-\d{2}:\d{2}$/;
+const TIME_RANGE_LINE = /^\d{2}:\d{2} - \d{2}:\d{2}$/;
 
 const diaryRoot = document.querySelector("#diary");
 const orderButtons = document.querySelectorAll("[data-order]");
