@@ -15,6 +15,7 @@ const ORDER_KEY = "daodao-order";
 const ORDERS = new Set(["asc", "desc", "random"]);
 const DATE_LINE = /^(\d{4})(\d{2})(\d{2})(?:[ \t]+(.+))?$/;
 const TIME_RANGE_LINE = /^\d{2}:\d{2} - \d{2}:\d{2}$/;
+const SESSION_NOTE_LINE = /^（.+）$/;
 
 const diaryRoot = document.querySelector("#diary");
 const orderButtons = document.querySelectorAll("[data-order]");
@@ -139,6 +140,7 @@ function finalizeSwimmingEntry(current) {
   let time = "";
   let session = "";
   const coaches = [];
+  let sessionNote = "";
   let competition = "";
   let competitionName = "";
   let pool = "";
@@ -149,8 +151,13 @@ function finalizeSwimmingEntry(current) {
     session = lines[cursor] || "";
     cursor += 1;
 
-    while ((lines[cursor] || "").includes("教练")) {
+    while (lines[cursor]?.includes("教练") && !SESSION_NOTE_LINE.test(lines[cursor])) {
       coaches.push(lines[cursor]);
+      cursor += 1;
+    }
+
+    if (SESSION_NOTE_LINE.test(lines[cursor]) && !lines[cursor + 1]?.trim()) {
+      sessionNote = lines[cursor];
       cursor += 1;
     }
   } else if (lines[cursor] === "比赛日") {
@@ -168,6 +175,7 @@ function finalizeSwimmingEntry(current) {
   current.time = time;
   current.session = session;
   current.coaches = coaches;
+  current.sessionNote = sessionNote;
   current.competition = competition;
   current.competitionName = competitionName;
   current.pool = pool;
@@ -255,7 +263,7 @@ function renderSwimmingMeta(entry) {
     `;
   }
 
-  const rows = [entry.time, entry.session, ...entry.coaches]
+  const rows = [entry.time, entry.session, ...entry.coaches, entry.sessionNote]
     .filter(Boolean)
     .map((row) => `<p>${escapeHtml(row)}</p>`)
     .join("");
