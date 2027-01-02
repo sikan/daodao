@@ -677,6 +677,11 @@ body {
     letter-spacing: 0.035em;
   }
 
+  .collection-control__button,
+  .order-control__button {
+    white-space: nowrap;
+  }
+
   .year-rail {
     top: clamp(4.25rem, 14vh, 6rem);
     bottom: clamp(1.5rem, 7vh, 3rem);
@@ -729,12 +734,42 @@ body {
 }
 
 @media (max-width: 480px) {
-  .order-control {
-    top: 3.35rem;
+  .collection-control {
+    left: clamp(0.5rem, 3vw, 0.75rem);
   }
 
-  .year-rail {
-    top: clamp(7rem, 18vh, 8.5rem);
+  .order-control {
+    right: clamp(0.5rem, 3vw, 0.75rem);
+  }
+
+  .collection-control__button {
+    padding-inline: clamp(0.25rem, 4vw - 0.58rem, 0.52rem);
+  }
+
+  .order-control__button {
+    padding-inline: clamp(0.25rem, 4vw - 0.48rem, 0.62rem);
+  }
+}
+
+@media (max-width: 420px) {
+  .collection-control__button {
+    font-size: clamp(0.625rem, 2.7vw, 0.69rem);
+    letter-spacing: 0.01em;
+  }
+
+  .collection-control__button,
+  .order-control__button {
+    padding-inline: clamp(0.1875rem, 4vw - 0.625rem, 0.5rem);
+  }
+}
+
+@media (max-width: 350px) {
+  .collection-control__button {
+    letter-spacing: 0;
+  }
+
+  .order-control__button {
+    font-size: 0.69rem;
   }
 }
 
