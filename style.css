@@ -620,11 +620,21 @@ body {
 }
 
 .entry__body .swim-line--quote {
+  position: relative;
   width: calc(100% - var(--swim-related-indent));
-  border-left: 1px solid currentColor;
+  border-left: 0;
   margin: 0 0 0 var(--swim-related-indent);
-  padding: 0 0 0 1rem;
+  padding: 0 0 0 calc(1rem + 1px);
   color: var(--reading-muted);
+}
+
+.entry__body .swim-line--quote::before {
+  content: "";
+  position: absolute;
+  top: calc((1lh - 1em) / 2);
+  left: 0;
+  height: 1em;
+  border-left: 1px solid currentColor;
 }
 
 .entry__body .swim-line--quote.swim-line--spaced {
