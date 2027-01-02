@@ -143,6 +143,7 @@ function finalizeSwimmingEntry(current) {
   let sessionNote = "";
   let competition = "";
   let competitionName = "";
+  let venue = "";
   let pool = "";
 
   if (TIME_RANGE_LINE.test(lines[cursor] || "")) {
@@ -165,6 +166,10 @@ function finalizeSwimmingEntry(current) {
     cursor += 1;
     competitionName = lines[cursor] || "";
     cursor += 1;
+    if (/^(?:LCM|SCM)$/.test(lines[cursor + 1])) {
+      venue = lines[cursor];
+      cursor += 1;
+    }
     pool = lines[cursor] || "";
     cursor += 1;
   } else {
@@ -178,6 +183,7 @@ function finalizeSwimmingEntry(current) {
   current.sessionNote = sessionNote;
   current.competition = competition;
   current.competitionName = competitionName;
+  current.venue = venue;
   current.pool = pool;
   current.body = trimEmptyLines(lines.slice(cursor)).join("\n");
   delete current.lines;
@@ -251,7 +257,7 @@ function renderBody(entry) {
 
 function renderSwimmingMeta(entry) {
   if (entry.competition) {
-    const rows = [entry.competition, entry.competitionName, entry.pool]
+    const rows = [entry.competition, entry.competitionName, entry.venue, entry.pool]
       .filter(Boolean)
       .map((row) => `<p>${escapeHtml(row)}</p>`)
       .join("");
@@ -320,6 +326,16 @@ function renderSwimmingProgram(entry) {
       return;
     }
 
+    if (line.startsWith(">> ")) {
+      rendered.push(`
+        <div class="swim-line swim-line--feedback${spacedClass}">
+          <span class="swim-line__mark" role="img" aria-label="教练训后反馈"></span>
+          <p>${escapeHtml(line.slice(3))}</p>
+        </div>
+      `);
+      return;
+    }
+
     if (line.startsWith("> ")) {
       rendered.push(`
         <blockquote class="swim-line swim-line--quote${spacedClass}">
@@ -365,7 +381,7 @@ function renderSwimmingEntry(entry, index) {
   const shadeClass = index % 2 === 1 ? " entry--shade" : "";
   const accessibleDetail =
     entry.time ||
-    [entry.competition, entry.competitionName, entry.pool]
+    [entry.competition, entry.competitionName, entry.venue, entry.pool]
       .filter(Boolean)
       .join(" ");
 

@@ -555,6 +555,7 @@ body {
 .entry__body .swim-line--structure p,
 .entry__body .swim-line--annotation p,
 .entry__body .swim-line--note p,
+.entry__body .swim-line--feedback p,
 .entry__body .swim-line--quote p {
   margin: 0;
   font-size: inherit;
@@ -586,12 +587,36 @@ body {
   color: inherit;
 }
 
-.swim-line--note {
+.swim-line--note,
+.swim-line--feedback {
   display: grid;
   grid-template-columns: 0.9rem minmax(0, 1fr);
   column-gap: 0.2rem;
   align-items: start;
   color: var(--reading-muted);
+}
+
+.swim-line--feedback .swim-line__mark {
+  display: grid;
+  place-items: center;
+  height: 1lh;
+  color: inherit;
+}
+
+.swim-line--feedback .swim-line__mark::before,
+.swim-line--feedback .swim-line__mark::after {
+  content: "";
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 0.72em;
+  height: 0.72em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.swim-line--feedback .swim-line__mark::after {
+  width: 0.48em;
+  height: 0.48em;
 }
 
 .entry__body .swim-line--quote {
